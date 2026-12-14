@@ -38,7 +38,7 @@
       <div class="panel-title" id="formTitle">Kemas Kini / Tambah Rekod Cuti</div>
       <form id="leaveForm">
         <select id="nama" required></select>
-        <input type="number" id="jumlah" placeholder="Jumlah Cuti (hari)" min="0.5" step="0.5" />
+        <input type="number" id="jumlah" placeholder="Jumlah Cuti (hari)" min="1" step="1" oninput="this.value = this.value.replace(/[^0-9]/g, '')" />
         <input type="date" id="dari" min="2027-01-01" max="2027-12-31" />
         <input type="date" id="sehingga" min="2027-01-01" max="2027-12-31" />
         <input type="text" id="catatan" placeholder="Catatan" />
@@ -172,7 +172,7 @@
         tr.innerHTML = `
           <td>${shown}</td>
           <td>${r.nama}</td>
-          <td>${r.jumlah !== "" ? r.jumlah : ""}</td>
+          <td>${r.jumlah !== "" ? parseInt(r.jumlah, 10) : ""}</td>
           <td>${r.dari || ""}</td>
           <td>${r.sehingga || ""}</td>
           <td>${r.catatan || ""}</td>
@@ -196,7 +196,7 @@
       const r = records[idx];
       editingIndex = idx;
       namaSelect.value = r.nama;
-      jumlahInput.value = r.jumlah;
+      jumlahInput.value = r.jumlah !== "" ? parseInt(r.jumlah, 10) : "";
       dariInput.value = r.dari;
       sehinggaInput.value = r.sehingga;
       catatanInput.value = r.catatan;
@@ -240,7 +240,8 @@
     form.addEventListener("submit", function(e) {
       e.preventDefault();
       const nama = namaSelect.value;
-      const jumlah = jumlahInput.value;
+      const rawJumlah = jumlahInput.value.trim();
+      const jumlah = rawJumlah !== "" ? String(Math.max(1, parseInt(rawJumlah, 10))) : "";
       const dari = dariInput.value;
       const sehingga = sehinggaInput.value;
       const catatan = catatanInput.value.trim();
