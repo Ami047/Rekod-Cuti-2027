@@ -6,18 +6,27 @@
   <title>Rekod Cuti Seksyen Pengurusan 2027</title>
   <style>
     body { font-family: Arial, sans-serif; margin: 20px; background: #f5f7fa; color: #1f2937; }
-    .container { max-width: 1000px; margin: auto; background: #fff; padding: 20px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+    .container { max-width: 1120px; margin: auto; background: #fff; padding: 20px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
     h1 { margin-top: 0; font-size: 1.4rem; }
-    form { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-bottom: 16px; }
-    input, button { padding: 9px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.95rem; }
+    .panel { background: #eff6ff; padding: 14px; border-radius: 8px; margin-bottom: 16px; border: 1px solid #bfdbfe; }
+    .panel-title { font-weight: 700; margin-bottom: 10px; font-size: 0.95rem; color: #1e3a8a; }
+    form { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 10px; }
+    input, select, button { padding: 9px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.92rem; background: #fff; }
     button { background: #1d4ed8; color: #fff; border: none; cursor: pointer; font-weight: 600; }
     button:hover { background: #1e40af; }
     .btn-secondary { background: #475569; }
-    .btn-danger { background: #dc2626; padding: 5px 9px; font-size: 0.85rem; }
-    .toolbar { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; margin-bottom: 14px; }
-    table { width: 100%; border-collapse: collapse; margin-top: 8px; }
-    th, td { border: 1px solid #e2e8f0; padding: 9px; text-align: left; font-size: 0.92rem; }
-    th { background: #eff6ff; }
+    .btn-secondary:hover { background: #334155; }
+    .btn-edit { background: #0f766e; padding: 5px 9px; font-size: 0.84rem; }
+    .btn-edit:hover { background: #115e59; }
+    .btn-add { background: #2563eb; padding: 5px 9px; font-size: 0.84rem; }
+    .btn-danger { background: #dc2626; padding: 5px 9px; font-size: 0.84rem; }
+    .btn-danger:hover { background: #b91c1c; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; margin-bottom: 12px; }
+    .toolbar-right { display: flex; flex-wrap: wrap; gap: 8px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 6px; }
+    th, td { border: 1px solid #e2e8f0; padding: 8px 10px; text-align: left; font-size: 0.9rem; vertical-align: middle; }
+    th { background: #f1f5f9; }
+    .actions { display: flex; gap: 6px; flex-wrap: wrap; }
     .note { font-size: 0.82rem; color: #64748b; margin-top: 12px; }
   </style>
 </head>
@@ -25,45 +34,125 @@
   <div class="container">
     <h1>Rekod Cuti Seksyen Pengurusan (2027)</h1>
 
-    <form id="leaveForm">
-      <input type="text" id="nama" placeholder="Nama Pegawai" required />
-      <input type="number" id="jumlah" placeholder="Jumlah Cuti (hari)" min="0.5" step="0.5" required />
-      <input type="date" id="dari" min="2027-01-01" max="2027-12-31" required />
-      <input type="date" id="sehingga" min="2027-01-01" max="2027-12-31" required />
-      <input type="text" id="catatan" placeholder="Catatan" />
-      <button type="submit">Tambah Rekod</button>
-    </form>
+    <div class="panel">
+      <div class="panel-title" id="formTitle">Kemas Kini / Tambah Rekod Cuti</div>
+      <form id="leaveForm">
+        <select id="nama" required></select>
+        <input type="number" id="jumlah" placeholder="Jumlah Cuti (hari)" min="0.5" step="0.5" />
+        <input type="date" id="dari" min="2027-01-01" max="2027-12-31" />
+        <input type="date" id="sehingga" min="2027-01-01" max="2027-12-31" />
+        <input type="text" id="catatan" placeholder="Catatan" />
+        <button type="submit" id="submitBtn">Simpan Rekod</button>
+      </form>
+    </div>
 
     <div class="toolbar">
       <input type="text" id="searchInput" placeholder="Cari nama atau catatan..." style="min-width: 240px;" />
-      <button type="button" class="btn-secondary" id="exportBtn">Eksport CSV</button>
+      <div class="toolbar-right">
+        <button type="button" class="btn-secondary" id="exportBtn">Eksport CSV</button>
+        <button type="button" class="btn-secondary" id="resetBtn">Set Semula Senarai 36 Nama</button>
+      </div>
     </div>
 
     <table>
       <thead>
         <tr>
+          <th style="width: 45px;">Bil.</th>
           <th>Nama Pegawai</th>
-          <th>Jumlah Cuti</th>
-          <th>Tarikh Dari</th>
-          <th>Tarikh Sehingga</th>
+          <th style="width: 110px;">Jumlah Cuti</th>
+          <th style="width: 120px;">Tarikh Dari</th>
+          <th style="width: 120px;">Tarikh Sehingga</th>
           <th>Catatan</th>
-          <th>Tindakan</th>
+          <th style="width: 190px;">Tindakan</th>
         </tr>
       </thead>
       <tbody id="leaveBody"></tbody>
     </table>
 
-    <p class="note">Rujukan pantauan PA / KPP Pengurusan. Data disimpan secara lokal pada pelayar (browser) peranti ini; rujukan rasmi tetap pada HRMIS.</p>
+    <p class="note">Rujukan pantauan PA / KPP Pengurusan (36 entri Seksyen Pengurusan). Data disimpan pada pelayar (browser) peranti; rujukan rasmi tetap pada HRMIS.</p>
   </div>
 
   <script>
-    const STORAGE_KEY = "rekod_cuti_2027_v1";
-    let records = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+    const STAFF_NAMES = [
+      "FARIZATOL HUDA BINTI ABDUL RAHIM",
+      "NUR FARAH KAMILIA BINTI MOHD RAMDAH",
+      "NASRUL HISSAM BIN AB RAHMAN",
+      "MOHD HAFIZ BIN MAT TAHIR",
+      "HAZWANI NADIRAH BINTI MOHD ZALI",
+      "MUHAMMAD BIN DERAMAN",
+      "SHAHRUL KHAIRIL ANUAR BIN ABD RASID",
+      "TRINITAS ANAK RADIW",
+      "MOHD FAHAIRUL ZUNAIDI BIN AYUB",
+      "NAZRUL BIN OSMAN",
+      "FAUZIAH BINTI ASLAH",
+      "AZEAN NADIA BINTI AHMAD ZUBAIRI",
+      "MUHAMAD SUFRI BIN ZAKARIA",
+      "NORHASHIMA BINTI MOHD YUSOF",
+      "ASHA WIDIANTI BINTI KAMALUL ARIFFIN",
+      "NORSYAKIRAH BINTI MOHD YUSOFF",
+      "NUR DIYANA BINTI AMMAR",
+      "SYAIDATINA LIDYAELDA MAIZATULAIDA BINTI ZAINUDIN",
+      "ROSMAWATI BINTI MAHMOOD",
+      "JUWAHIZA BINTI ISNEN HADZIRI",
+      "FARAH NUR FILDZA BINTI ABD RAHMAN",
+      "KOSONG",
+      "MUHAMMAD RAFI'UDDIN BIN MOHAMAD",
+      "IR. NUR HASMAWI BIN ABU BAKAR",
+      "MOHD SHAHRIL AZRI BIN SILAHHUDIAN",
+      "MUHAMMAD SALLEHUDDIN BIN KARIM@UNTONG",
+      "NORRAINI BINTI LIAS",
+      "MOHD ALI NAFIAH BIN MANSOR",
+      "ROGAYAH BINTI MARZUKI",
+      "MOHD AZROL BIN A.RAMAN",
+      "WAN NASRI BIN WAN NOH",
+      "MUHAMMAD KHAIRUL RIJAL BIN MUHAMMAD",
+      "NUR ADAM BIN ABDUL RAHIM",
+      "MUHAMMAD SYAZRIEL IZZUAN BIN YAAKOB",
+      "MUHAMMAD SOLIHIN BIN TARMUJI",
+      "MUHAMMAD RIDHUAN BIN JONIS"
+    ];
 
+    const STORAGE_KEY = "rekod_cuti_seksyen_pengurusan_2027_v1";
+    let editingIndex = null;
+
+    function createDefaultRecords() {
+      return STAFF_NAMES.map(nama => ({
+        nama,
+        jumlah: "",
+        dari: "",
+        sehingga: "",
+        catatan: ""
+      }));
+    }
+
+    let records = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+    if (!Array.isArray(records) || records.length === 0) {
+      records = createDefaultRecords();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+    }
+
+    const namaSelect = document.getElementById("nama");
+    const jumlahInput = document.getElementById("jumlah");
+    const dariInput = document.getElementById("dari");
+    const sehinggaInput = document.getElementById("sehingga");
+    const catatanInput = document.getElementById("catatan");
     const form = document.getElementById("leaveForm");
+    const formTitle = document.getElementById("formTitle");
+    const submitBtn = document.getElementById("submitBtn");
     const tbody = document.getElementById("leaveBody");
     const searchInput = document.getElementById("searchInput");
     const exportBtn = document.getElementById("exportBtn");
+    const resetBtn = document.getElementById("resetBtn");
+
+    function populateDropdown() {
+      namaSelect.innerHTML = "";
+      STAFF_NAMES.forEach(n => {
+        const opt = document.createElement("option");
+        opt.value = n;
+        opt.textContent = n;
+        namaSelect.appendChild(opt);
+      });
+    }
 
     function saveData() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
@@ -71,50 +160,107 @@
 
     function renderTable() {
       const q = searchInput.value.trim().toLowerCase();
-      const filtered = records.filter(r =>
-        r.nama.toLowerCase().includes(q) || (r.catatan || "").toLowerCase().includes(q)
-      );
-
       tbody.innerHTML = "";
-      if (filtered.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:#64748b;">Tiada rekod dipaparkan.</td></tr>`;
-        return;
-      }
 
-      filtered.forEach((r, idx) => {
+      let shown = 0;
+      records.forEach((r, idx) => {
+        const match = r.nama.toLowerCase().includes(q) || (r.catatan || "").toLowerCase().includes(q);
+        if (!match) return;
+        shown++;
+
         const tr = document.createElement("tr");
         tr.innerHTML = `
+          <td>${shown}</td>
           <td>${r.nama}</td>
-          <td>${r.jumlah}</td>
-          <td>${r.dari}</td>
-          <td>${r.sehingga}</td>
-          <td>${r.catatan || "-"}</td>
-          <td><button class="btn-danger" onclick="deleteRecord(${idx})">Padam</button></td>
+          <td>${r.jumlah !== "" ? r.jumlah : ""}</td>
+          <td>${r.dari || ""}</td>
+          <td>${r.sehingga || ""}</td>
+          <td>${r.catatan || ""}</td>
+          <td>
+            <div class="actions">
+              <button type="button" class="btn-edit" onclick="editRecord(${idx})">Isi / Edit</button>
+              <button type="button" class="btn-add" onclick="addExtraRow(${idx})">+ Cuti</button>
+              <button type="button" class="btn-danger" onclick="clearRecord(${idx})">Kosong</button>
+            </div>
+          </td>
         `;
         tbody.appendChild(tr);
       });
+
+      if (shown === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:#64748b;">Tiada rekod sepadan dengan carian.</td></tr>`;
+      }
     }
 
-    window.deleteRecord = function(idx) {
-      records.splice(idx, 1);
+    window.editRecord = function(idx) {
+      const r = records[idx];
+      editingIndex = idx;
+      namaSelect.value = r.nama;
+      jumlahInput.value = r.jumlah;
+      dariInput.value = r.dari;
+      sehinggaInput.value = r.sehingga;
+      catatanInput.value = r.catatan;
+      formTitle.textContent = "Mengemas Kini Rekod: " + r.nama;
+      submitBtn.textContent = "Kemaskini";
+      namaSelect.scrollIntoView({ behavior: "smooth", block: "center" });
+    };
+
+    window.addExtraRow = function(idx) {
+      const staffName = records[idx].nama;
+      records.splice(idx + 1, 0, {
+        nama: staffName,
+        jumlah: "",
+        dari: "",
+        sehingga: "",
+        catatan: ""
+      });
+      saveData();
+      renderTable();
+      editRecord(idx + 1);
+    };
+
+    window.clearRecord = function(idx) {
+      records[idx] = {
+        ...records[idx],
+        jumlah: "",
+        dari: "",
+        sehingga: "",
+        catatan: ""
+      };
+      if (editingIndex === idx) {
+        editingIndex = null;
+        formTitle.textContent = "Kemas Kini / Tambah Rekod Cuti";
+        submitBtn.textContent = "Simpan Rekod";
+        form.reset();
+      }
       saveData();
       renderTable();
     };
 
     form.addEventListener("submit", function(e) {
       e.preventDefault();
-      const nama = document.getElementById("nama").value.trim();
-      const jumlah = document.getElementById("jumlah").value;
-      const dari = document.getElementById("dari").value;
-      const sehingga = document.getElementById("sehingga").value;
-      const catatan = document.getElementById("catatan").value.trim();
+      const nama = namaSelect.value;
+      const jumlah = jumlahInput.value;
+      const dari = dariInput.value;
+      const sehingga = sehinggaInput.value;
+      const catatan = catatanInput.value.trim();
 
-      if (sehingga < dari) {
+      if (dari && sehingga && sehingga < dari) {
         alert("Tarikh Sehingga tidak boleh lebih awal daripada Tarikh Dari.");
         return;
       }
 
-      records.push({ nama, jumlah, dari, sehingga, catatan });
+      const entry = { nama, jumlah, dari, sehingga, catatan };
+
+      if (editingIndex !== null) {
+        records[editingIndex] = entry;
+        editingIndex = null;
+        formTitle.textContent = "Kemas Kini / Tambah Rekod Cuti";
+        submitBtn.textContent = "Simpan Rekod";
+      } else {
+        records.push(entry);
+      }
+
       saveData();
       renderTable();
       form.reset();
@@ -129,7 +275,7 @@
         .map(row => row.map(val => `"${String(val).replace(/"/g, '""')}"`).join(","))
         .join("\n");
 
-      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const blob = new Blob(["\uFEFF" + csvContent], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
@@ -138,6 +284,19 @@
       URL.revokeObjectURL(url);
     });
 
+    resetBtn.addEventListener("click", function() {
+      if (confirm("Set semula semua baris kepada senarai asal 36 nama Seksyen Pengurusan? Rekod cuti yang telah diisi akan dikosongkan.")) {
+        editingIndex = null;
+        records = createDefaultRecords();
+        saveData();
+        renderTable();
+        form.reset();
+        formTitle.textContent = "Kemas Kini / Tambah Rekod Cuti";
+        submitBtn.textContent = "Simpan Rekod";
+      }
+    });
+
+    populateDropdown();
     renderTable();
   </script>
 </body>
