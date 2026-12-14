@@ -6,29 +6,35 @@
   <title>Rekod Cuti Seksyen Pengurusan 2027</title>
   <style>
     body { font-family: Arial, sans-serif; margin: 20px; background: #f5f7fa; color: #1f2937; }
-    .container { max-width: 1140px; margin: auto; background: #fff; padding: 20px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+    .container { max-width: 1200px; margin: auto; background: #fff; padding: 20px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
     h1 { margin-top: 0; font-size: 1.4rem; }
     .panel { background: #eff6ff; padding: 14px; border-radius: 8px; margin-bottom: 16px; border: 1px solid #bfdbfe; }
     .panel-title { font-weight: 700; margin-bottom: 10px; font-size: 0.95rem; color: #1e3a8a; }
-    form { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
-    input, select, button { padding: 9px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.92rem; background: #fff; }
+    form { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+    input, select, button { padding: 9px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.9rem; background: #fff; }
     button { background: #1d4ed8; color: #fff; border: none; cursor: pointer; font-weight: 600; }
     button:hover { background: #1e40af; }
     .btn-secondary { background: #475569; }
     .btn-secondary:hover { background: #334155; }
-    .btn-edit { background: #0f766e; padding: 5px 10px; font-size: 0.84rem; }
+    .btn-edit { background: #0f766e; padding: 5px 9px; font-size: 0.82rem; }
     .btn-edit:hover { background: #115e59; }
-    .btn-danger { background: #dc2626; padding: 5px 10px; font-size: 0.84rem; }
+    .btn-danger { background: #dc2626; padding: 5px 9px; font-size: 0.82rem; }
     .btn-danger:hover { background: #b91c1c; }
     .mode-row { margin-top: 10px; display: flex; flex-wrap: wrap; align-items: center; gap: 14px; font-size: 0.88rem; color: #1e3a8a; }
     .mode-row label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font-weight: 600; }
     .toolbar { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; margin-bottom: 12px; }
     .toolbar-right { display: flex; flex-wrap: wrap; gap: 8px; }
-    table { width: 100%; border-collapse: collapse; margin-top: 6px; }
-    th, td { border: 1px solid #e2e8f0; padding: 8px 10px; text-align: left; font-size: 0.9rem; vertical-align: middle; }
+    table { width: 100%; border-collapse: collapse; margin-top: 6px; table-layout: fixed; }
+    th, td { border: 1px solid #e2e8f0; padding: 8px 8px; text-align: left; font-size: 0.88rem; vertical-align: middle; word-wrap: break-word; }
     th { background: #f1f5f9; }
+    .col-bil { width: 42px; text-align: center; }
+    .col-nama { width: 210px; }
+    .col-jumlah { width: 72px; text-align: center; }
+    .col-tarikh { width: 104px; }
+    .col-catatan { width: auto; }
+    .col-tindakan { width: 132px; }
     .catatan-cell { white-space: pre-line; line-height: 1.5; }
-    .actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .actions { display: flex; gap: 5px; flex-wrap: wrap; }
     .note { font-size: 0.82rem; color: #64748b; margin-top: 12px; }
   </style>
 </head>
@@ -40,7 +46,7 @@
       <div class="panel-title" id="formTitle">Kemas Kini Rekod Cuti Pegawai</div>
       <form id="leaveForm">
         <select id="nama" required></select>
-        <input type="number" id="jumlah" value="1" min="1" step="1" placeholder="Jumlah Cuti (hari)" oninput="this.value = this.value.replace(/[^0-9]/g, '')" />
+        <input type="number" id="jumlah" value="1" min="1" step="1" placeholder="Jumlah Cuti" oninput="this.value = this.value.replace(/[^0-9]/g, '')" />
         <input type="date" id="dari" min="2027-01-01" max="2027-12-31" />
         <input type="date" id="sehingga" min="2027-01-01" max="2027-12-31" />
         <input type="text" id="catatan" placeholder="Catatan tambahan (pilihan)" />
@@ -69,13 +75,13 @@
     <table>
       <thead>
         <tr>
-          <th style="width: 45px;">Bil.</th>
-          <th>Nama Pegawai</th>
-          <th style="width: 110px;">Jumlah Cuti</th>
-          <th style="width: 120px;">Tarikh Dari</th>
-          <th style="width: 120px;">Tarikh Sehingga</th>
-          <th>Catatan</th>
-          <th style="width: 145px;">Tindakan</th>
+          <th class="col-bil">Bil.</th>
+          <th class="col-nama">Nama Pegawai</th>
+          <th class="col-jumlah">Jumlah</th>
+          <th class="col-tarikh">Tarikh Dari</th>
+          <th class="col-tarikh">Tarikh Sehingga</th>
+          <th class="col-catatan">Catatan</th>
+          <th class="col-tindakan">Tindakan</th>
         </tr>
       </thead>
       <tbody id="leaveBody"></tbody>
@@ -124,7 +130,7 @@
       "MUHAMMAD RIDHUAN BIN JONIS"
     ];
 
-    const STORAGE_KEY = "rekod_cuti_seksyen_pengurusan_2027_v5";
+    const STORAGE_KEY = "rekod_cuti_seksyen_pengurusan_2027_v6";
     let editingIndex = null;
 
     function createDefaultRecords() {
@@ -242,13 +248,13 @@
 
         const tr = document.createElement("tr");
         tr.innerHTML = `
-          <td>${shown}</td>
-          <td>${escapeHtml(r.nama)}</td>
-          <td>${r.jumlah !== "" ? parseInt(r.jumlah, 10) : ""}</td>
-          <td>${escapeHtml(r.dari || "")}</td>
-          <td>${escapeHtml(r.sehingga || "")}</td>
-          <td class="catatan-cell">${escapeHtml(r.catatan || "")}</td>
-          <td>
+          <td class="col-bil">${shown}</td>
+          <td class="col-nama">${escapeHtml(r.nama)}</td>
+          <td class="col-jumlah">${r.jumlah !== "" ? parseInt(r.jumlah, 10) : ""}</td>
+          <td class="col-tarikh">${escapeHtml(r.dari || "")}</td>
+          <td class="col-tarikh">${escapeHtml(r.sehingga || "")}</td>
+          <td class="col-catatan catatan-cell">${escapeHtml(r.catatan || "")}</td>
+          <td class="col-tindakan">
             <div class="actions">
               <button type="button" class="btn-edit" onclick="editRecord(${idx})">Isi / Edit</button>
               <button type="button" class="btn-danger" onclick="clearRecord(${idx})">Kosong</button>
