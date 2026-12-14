@@ -38,7 +38,7 @@
       <div class="panel-title" id="formTitle">Kemas Kini / Tambah Rekod Cuti</div>
       <form id="leaveForm">
         <select id="nama" required></select>
-        <input type="number" id="jumlah" placeholder="Jumlah Cuti (hari)" min="1" step="1" oninput="this.value = this.value.replace(/[^0-9]/g, '')" />
+        <input type="number" id="jumlah" value="1" min="1" step="1" placeholder="Jumlah Cuti (hari)" oninput="this.value = this.value.replace(/[^0-9]/g, '')" />
         <input type="date" id="dari" min="2027-01-01" max="2027-12-31" />
         <input type="date" id="sehingga" min="2027-01-01" max="2027-12-31" />
         <input type="text" id="catatan" placeholder="Catatan" />
@@ -144,6 +144,14 @@
     const exportBtn = document.getElementById("exportBtn");
     const resetBtn = document.getElementById("resetBtn");
 
+    function resetFormState() {
+      editingIndex = null;
+      form.reset();
+      jumlahInput.value = "1";
+      formTitle.textContent = "Kemas Kini / Tambah Rekod Cuti";
+      submitBtn.textContent = "Simpan Rekod";
+    }
+
     function populateDropdown() {
       namaSelect.innerHTML = "";
       STAFF_NAMES.forEach(n => {
@@ -196,7 +204,7 @@
       const r = records[idx];
       editingIndex = idx;
       namaSelect.value = r.nama;
-      jumlahInput.value = r.jumlah !== "" ? parseInt(r.jumlah, 10) : "";
+      jumlahInput.value = r.jumlah !== "" ? String(Math.max(1, parseInt(r.jumlah, 10))) : "1";
       dariInput.value = r.dari;
       sehinggaInput.value = r.sehingga;
       catatanInput.value = r.catatan;
@@ -228,10 +236,7 @@
         catatan: ""
       };
       if (editingIndex === idx) {
-        editingIndex = null;
-        formTitle.textContent = "Kemas Kini / Tambah Rekod Cuti";
-        submitBtn.textContent = "Simpan Rekod";
-        form.reset();
+        resetFormState();
       }
       saveData();
       renderTable();
@@ -241,7 +246,7 @@
       e.preventDefault();
       const nama = namaSelect.value;
       const rawJumlah = jumlahInput.value.trim();
-      const jumlah = rawJumlah !== "" ? String(Math.max(1, parseInt(rawJumlah, 10))) : "";
+      const jumlah = rawJumlah !== "" ? String(Math.max(1, parseInt(rawJumlah, 10))) : "1";
       const dari = dariInput.value;
       const sehingga = sehinggaInput.value;
       const catatan = catatanInput.value.trim();
@@ -255,16 +260,13 @@
 
       if (editingIndex !== null) {
         records[editingIndex] = entry;
-        editingIndex = null;
-        formTitle.textContent = "Kemas Kini / Tambah Rekod Cuti";
-        submitBtn.textContent = "Simpan Rekod";
       } else {
         records.push(entry);
       }
 
       saveData();
       renderTable();
-      form.reset();
+      resetFormState();
     });
 
     searchInput.addEventListener("input", renderTable);
@@ -287,17 +289,15 @@
 
     resetBtn.addEventListener("click", function() {
       if (confirm("Set semula semua baris kepada senarai asal 36 nama Seksyen Pengurusan? Rekod cuti yang telah diisi akan dikosongkan.")) {
-        editingIndex = null;
         records = createDefaultRecords();
         saveData();
         renderTable();
-        form.reset();
-        formTitle.textContent = "Kemas Kini / Tambah Rekod Cuti";
-        submitBtn.textContent = "Simpan Rekod";
+        resetFormState();
       }
     });
 
     populateDropdown();
+    resetFormState();
     renderTable();
   </script>
 </body>
