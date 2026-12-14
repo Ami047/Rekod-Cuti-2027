@@ -5,94 +5,419 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Rekod Cuti Seksyen Pengurusan 2027</title>
   <style>
-    body { font-family: Arial, sans-serif; margin: 20px; background: #f5f7fa; color: #1f2937; }
-    .container { max-width: 1200px; margin: auto; background: #fff; padding: 20px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
-    h1 { margin-top: 0; font-size: 1.4rem; }
-    .panel { background: #eff6ff; padding: 14px; border-radius: 8px; margin-bottom: 16px; border: 1px solid #bfdbfe; }
-    .panel-title { font-weight: 700; margin-bottom: 10px; font-size: 0.95rem; color: #1e3a8a; }
-    form { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; align-items: start; }
-    input, select, textarea, button { padding: 9px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.9rem; background: #fff; font-family: Arial, sans-serif; }
-    textarea { min-height: 40px; resize: vertical; }
-    button { background: #1d4ed8; color: #fff; border: none; cursor: pointer; font-weight: 600; }
-    button:hover { background: #1e40af; }
-    .btn-group-submit { display: flex; gap: 6px; flex-wrap: wrap; }
-    .btn-secondary { background: #475569; }
-    .btn-secondary:hover { background: #334155; }
-    .btn-edit { background: #0f766e; padding: 5px 9px; font-size: 0.82rem; }
-    .btn-edit:hover { background: #115e59; }
-    .btn-danger { background: #dc2626; padding: 5px 9px; font-size: 0.82rem; }
-    .btn-danger:hover { background: #b91c1c; }
-    .mode-row { margin-top: 10px; display: flex; flex-wrap: wrap; align-items: center; gap: 14px; font-size: 0.88rem; color: #1e3a8a; }
-    .mode-row label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font-weight: 600; }
-    .toolbar { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; margin-bottom: 12px; }
-    .toolbar-right { display: flex; flex-wrap: wrap; gap: 8px; }
-    table { width: 100%; border-collapse: collapse; margin-top: 6px; table-layout: fixed; }
-    th, td { border: 1px solid #e2e8f0; padding: 8px 8px; text-align: left; font-size: 0.88rem; vertical-align: middle; word-wrap: break-word; }
-    th { background: #f1f5f9; }
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --primary: #1e3a8a;
+      --primary-600: #1d4ed8;
+      --primary-700: #1e40af;
+      --primary-soft: #eff6ff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --teal: #0f766e;
+      --teal-hover: #115e59;
+      --danger: #dc2626;
+      --danger-hover: #b91c1c;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: "Segoe UI", Arial, sans-serif;
+      margin: 0;
+      padding: 20px;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .container {
+      max-width: 1240px;
+      margin: auto;
+      background: var(--card);
+      border-radius: 14px;
+      box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 4px 10px -6px rgba(15, 23, 42, 0.04);
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 60%, #2563eb 100%);
+      color: #fff;
+      padding: 20px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .hero h1 {
+      margin: 0;
+      font-size: 1.45rem;
+      letter-spacing: -0.01em;
+    }
+
+    .hero p {
+      margin: 4px 0 0;
+      font-size: 0.88rem;
+      color: #dbeafe;
+    }
+
+    .badge-year {
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .content {
+      padding: 20px 24px 24px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .stat-card {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+
+    .stat-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .stat-value {
+      font-size: 1.45rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-top: 4px;
+    }
+
+    .panel {
+      background: var(--primary-soft);
+      padding: 16px;
+      border-radius: 12px;
+      margin-bottom: 18px;
+      border: 1px solid #bfdbfe;
+    }
+
+    .panel-title {
+      font-weight: 700;
+      margin-bottom: 12px;
+      font-size: 0.95rem;
+      color: var(--primary);
+    }
+
+    form {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      align-items: start;
+    }
+
+    input, select, textarea, button {
+      padding: 9px 11px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      background: #fff;
+      font-family: inherit;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary-600);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+
+    textarea {
+      min-height: 40px;
+      resize: vertical;
+    }
+
+    button {
+      background: var(--primary-600);
+      color: #fff;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    button:hover {
+      background: var(--primary-700);
+    }
+
+    .btn-group-submit {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .btn-secondary {
+      background: #475569;
+    }
+
+    .btn-secondary:hover {
+      background: #334155;
+    }
+
+    .btn-filter {
+      background: #fff;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+      padding: 7px 12px;
+      font-size: 0.84rem;
+    }
+
+    .btn-filter:hover {
+      background: #f1f5f9;
+    }
+
+    .btn-filter.active {
+      background: var(--primary-600);
+      color: #fff;
+      border-color: var(--primary-600);
+    }
+
+    .btn-edit {
+      background: var(--teal);
+      padding: 5px 9px;
+      font-size: 0.82rem;
+      border-radius: 6px;
+    }
+
+    .btn-edit:hover {
+      background: var(--teal-hover);
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      padding: 5px 9px;
+      font-size: 0.82rem;
+      border-radius: 6px;
+    }
+
+    .btn-danger:hover {
+      background: var(--danger-hover);
+    }
+
+    .mode-row {
+      margin-top: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 16px;
+      font-size: 0.86rem;
+      color: var(--primary);
+    }
+
+    .mode-row label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .toolbar-left {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .toolbar-right {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+
+    th, td {
+      border-bottom: 1px solid var(--border);
+      border-right: 1px solid #f1f5f9;
+      padding: 9px 8px;
+      text-align: left;
+      font-size: 0.88rem;
+      vertical-align: middle;
+      word-wrap: break-word;
+    }
+
+    th:last-child, td:last-child {
+      border-right: none;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    th {
+      background: #f8fafc;
+      color: #334155;
+      font-weight: 700;
+      position: sticky;
+      top: 0;
+      z-index: 1;
+    }
+
+    tbody tr:nth-child(even) {
+      background: #fcfdff;
+    }
+
+    tbody tr:hover {
+      background: #f0f7ff;
+    }
+
+    tr.has-leave {
+      background: #fffbeb;
+    }
+
+    tr.has-leave:hover {
+      background: #fef3c7;
+    }
+
     .col-bil { width: 42px; text-align: center; }
     .col-nama { width: 210px; }
-    .col-jumlah { width: 72px; text-align: center; }
+    .col-jumlah { width: 72px; text-align: center; font-weight: 700; }
     .col-tarikh { width: 104px; }
     .col-catatan { width: auto; }
     .col-tindakan { width: 132px; }
-    .catatan-cell { white-space: pre-line; line-height: 1.5; }
-    .actions { display: flex; gap: 5px; flex-wrap: wrap; }
-    .note { font-size: 0.82rem; color: #64748b; margin-top: 12px; }
+
+    .catatan-cell {
+      white-space: pre-line;
+      line-height: 1.5;
+    }
+
+    .actions {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .note {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 14px;
+    }
   </style>
 </head>
 <body>
   <div class="container">
-    <h1>Rekod Cuti Seksyen Pengurusan (2027)</h1>
+    <div class="hero">
+      <div>
+        <h1>Rekod Cuti Seksyen Pengurusan (2027)</h1>
+        <p>Rujukan pantauan PA / KPP Pengurusan • 36 nama staf (1 baris 1 pegawai)</p>
+      </div>
+      <div class="badge-year">Tahun 2027</div>
+    </div>
 
-    <div class="panel">
-      <div class="panel-title" id="formTitle">Kemas Kini Rekod Cuti Pegawai</div>
-      <form id="leaveForm">
-        <select id="nama" required></select>
-        <input type="number" id="jumlah" value="1" min="1" step="1" placeholder="Jumlah Cuti" oninput="this.value = this.value.replace(/[^0-9]/g, '')" />
-        <input type="date" id="dari" min="2027-01-01" max="2027-12-31" />
-        <input type="date" id="sehingga" min="2027-01-01" max="2027-12-31" />
-        <textarea id="catatan" rows="2" placeholder="Catatan tambahan (pilihan)"></textarea>
-        <div class="btn-group-submit">
-          <button type="submit" id="submitBtn">Simpan / Kemaskini</button>
-          <button type="button" class="btn-secondary" id="cancelBtn" style="display:none;">Batal</button>
+    <div class="content">
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">Jumlah Senarai Staf</div>
+          <div class="stat-value" id="statTotalStaff">36</div>
         </div>
-      </form>
-      <div class="mode-row">
-        <label>
-          <input type="radio" name="saveMode" id="modeReplace" value="replace" checked />
-          Ganti / Tetapkan Rekod
-        </label>
-        <label>
-          <input type="radio" name="saveMode" id="modeAppend" value="append" />
-          Tambah Cuti Seterusnya (Asingkan Baris Catatan)
-        </label>
+        <div class="stat-card">
+          <div class="stat-label">Pegawai Ada Rekod Cuti</div>
+          <div class="stat-value" id="statActiveStaff">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Jumlah Hari Cuti Direkod</div>
+          <div class="stat-value" id="statTotalDays">0</div>
+        </div>
       </div>
-    </div>
 
-    <div class="toolbar">
-      <input type="text" id="searchInput" placeholder="Cari nama atau catatan..." style="min-width: 240px;" />
-      <div class="toolbar-right">
-        <button type="button" class="btn-secondary" id="exportBtn">Eksport CSV</button>
-        <button type="button" class="btn-secondary" id="resetBtn">Kosongkan Semua Cuti</button>
+      <div class="panel">
+        <div class="panel-title" id="formTitle">Kemas Kini Rekod Cuti Pegawai</div>
+        <form id="leaveForm">
+          <select id="nama" required></select>
+          <input type="number" id="jumlah" value="1" min="1" step="1" placeholder="Jumlah Cuti" oninput="this.value = this.value.replace(/[^0-9]/g, '')" />
+          <input type="date" id="dari" min="2027-01-01" max="2027-12-31" />
+          <input type="date" id="sehingga" min="2027-01-01" max="2027-12-31" />
+          <textarea id="catatan" rows="2" placeholder="Catatan tambahan (pilihan)"></textarea>
+          <div class="btn-group-submit">
+            <button type="submit" id="submitBtn">Simpan / Kemaskini</button>
+            <button type="button" class="btn-secondary" id="cancelBtn" style="display:none;">Batal</button>
+          </div>
+        </form>
+        <div class="mode-row">
+          <label>
+            <input type="radio" name="saveMode" id="modeReplace" value="replace" checked />
+            Ganti / Tetapkan Rekod
+          </label>
+          <label>
+            <input type="radio" name="saveMode" id="modeAppend" value="append" />
+            Tambah Cuti Seterusnya (Asingkan Baris Catatan)
+          </label>
+        </div>
       </div>
+
+      <div class="toolbar">
+        <div class="toolbar-left">
+          <input type="text" id="searchInput" placeholder="Cari nama atau catatan..." style="min-width: 230px;" />
+          <button type="button" class="btn-filter active" data-filter="all">Semua (36)</button>
+          <button type="button" class="btn-filter" data-filter="active">Ada Cuti</button>
+          <button type="button" class="btn-filter" data-filter="empty">Kosong</button>
+        </div>
+        <div class="toolbar-right">
+          <button type="button" class="btn-secondary" id="exportBtn">Eksport CSV</button>
+          <button type="button" class="btn-secondary" id="resetBtn">Kosongkan Semua Cuti</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th class="col-bil">Bil.</th>
+              <th class="col-nama">Nama Pegawai</th>
+              <th class="col-jumlah">Jumlah</th>
+              <th class="col-tarikh">Tarikh Dari</th>
+              <th class="col-tarikh">Tarikh Sehingga</th>
+              <th class="col-catatan">Catatan</th>
+              <th class="col-tindakan">Tindakan</th>
+            </tr>
+          </thead>
+          <tbody id="leaveBody"></tbody>
+        </table>
+      </div>
+
+      <p class="note">Data disimpan secara lokal pada pelayar (browser) peranti ini. Rujukan kelulusan rasmi tetap pada HRMIS.</p>
     </div>
-
-    <table>
-      <thead>
-        <tr>
-          <th class="col-bil">Bil.</th>
-          <th class="col-nama">Nama Pegawai</th>
-          <th class="col-jumlah">Jumlah</th>
-          <th class="col-tarikh">Tarikh Dari</th>
-          <th class="col-tarikh">Tarikh Sehingga</th>
-          <th class="col-catatan">Catatan</th>
-          <th class="col-tindakan">Tindakan</th>
-        </tr>
-      </thead>
-      <tbody id="leaveBody"></tbody>
-    </table>
-
-    <p class="note">Rujukan pantauan PA / KPP Pengurusan (36 nama Seksyen Pengurusan, 1 baris 1 pegawai). Data disimpan pada pelayar (browser) peranti; rujukan rasmi tetap pada HRMIS.</p>
   </div>
 
   <script>
@@ -135,8 +460,9 @@
       "MUHAMMAD RIDHUAN BIN JONIS"
     ];
 
-    const STORAGE_KEY = "rekod_cuti_seksyen_pengurusan_2027_v7";
+    const STORAGE_KEY = "rekod_cuti_seksyen_pengurusan_2027_v8";
     let editingIndex = null;
+    let currentFilter = "all";
 
     function createDefaultRecords() {
       return STAFF_NAMES.map(nama => ({
@@ -190,6 +516,29 @@
     const searchInput = document.getElementById("searchInput");
     const exportBtn = document.getElementById("exportBtn");
     const resetBtn = document.getElementById("resetBtn");
+    const filterBtns = document.querySelectorAll(".btn-filter");
+
+    function hasLeaveEntry(r) {
+      return (r.jumlah !== "" && parseInt(r.jumlah, 10) > 0) || Boolean(r.dari) || Boolean(r.sehingga) || Boolean((r.catatan || "").trim());
+    }
+
+    function updateStats() {
+      let activeCount = 0;
+      let totalDays = 0;
+
+      records.forEach(r => {
+        if (hasLeaveEntry(r)) {
+          activeCount++;
+        }
+        if (r.jumlah !== "") {
+          totalDays += Math.max(0, parseInt(r.jumlah, 10) || 0);
+        }
+      });
+
+      document.getElementById("statTotalStaff").textContent = String(records.length);
+      document.getElementById("statActiveStaff").textContent = String(activeCount);
+      document.getElementById("statTotalDays").textContent = String(totalDays);
+    }
 
     function formatShortDate(isoDate) {
       if (!isoDate) return "";
@@ -242,6 +591,7 @@
 
     function saveData() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+      updateStats();
     }
 
     function renderTable() {
@@ -250,11 +600,19 @@
 
       let shown = 0;
       records.forEach((r, idx) => {
-        const match = r.nama.toLowerCase().includes(q) || (r.catatan || "").toLowerCase().includes(q);
-        if (!match) return;
+        const matchSearch = r.nama.toLowerCase().includes(q) || (r.catatan || "").toLowerCase().includes(q);
+        const isActive = hasLeaveEntry(r);
+        const matchFilter =
+          currentFilter === "all" ||
+          (currentFilter === "active" && isActive) ||
+          (currentFilter === "empty" && !isActive);
+
+        if (!matchSearch || !matchFilter) return;
         shown++;
 
         const tr = document.createElement("tr");
+        if (isActive) tr.classList.add("has-leave");
+
         tr.innerHTML = `
           <td class="col-bil">${shown}</td>
           <td class="col-nama">${escapeHtml(r.nama)}</td>
@@ -273,7 +631,7 @@
       });
 
       if (shown === 0) {
-        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:#64748b;">Tiada rekod sepadan dengan carian.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:#64748b;padding:18px;">Tiada rekod sepadan dengan carian atau tapisan.</td></tr>`;
       }
     }
 
@@ -308,6 +666,15 @@
     };
 
     cancelBtn.addEventListener("click", resetFormState);
+
+    filterBtns.forEach(btn => {
+      btn.addEventListener("click", function() {
+        filterBtns.forEach(b => b.classList.remove("active"));
+        this.classList.add("active");
+        currentFilter = this.getAttribute("data-filter");
+        renderTable();
+      });
+    });
 
     form.addEventListener("submit", function(e) {
       e.preventDefault();
@@ -389,6 +756,7 @@
 
     populateDropdown();
     resetFormState();
+    updateStats();
     renderTable();
   </script>
 </body>
