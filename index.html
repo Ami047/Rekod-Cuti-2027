@@ -16,10 +16,9 @@
     button:hover { background: #1e40af; }
     .btn-secondary { background: #475569; }
     .btn-secondary:hover { background: #334155; }
-    .btn-edit { background: #0f766e; padding: 5px 9px; font-size: 0.84rem; }
+    .btn-edit { background: #0f766e; padding: 5px 10px; font-size: 0.84rem; }
     .btn-edit:hover { background: #115e59; }
-    .btn-add { background: #2563eb; padding: 5px 9px; font-size: 0.84rem; }
-    .btn-danger { background: #dc2626; padding: 5px 9px; font-size: 0.84rem; }
+    .btn-danger { background: #dc2626; padding: 5px 10px; font-size: 0.84rem; }
     .btn-danger:hover { background: #b91c1c; }
     .toolbar { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; margin-bottom: 12px; }
     .toolbar-right { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -35,14 +34,14 @@
     <h1>Rekod Cuti Seksyen Pengurusan (2027)</h1>
 
     <div class="panel">
-      <div class="panel-title" id="formTitle">Kemas Kini / Tambah Rekod Cuti</div>
+      <div class="panel-title" id="formTitle">Kemas Kini Rekod Cuti Pegawai</div>
       <form id="leaveForm">
         <select id="nama" required></select>
         <input type="number" id="jumlah" value="1" min="1" step="1" placeholder="Jumlah Cuti (hari)" oninput="this.value = this.value.replace(/[^0-9]/g, '')" />
         <input type="date" id="dari" min="2027-01-01" max="2027-12-31" />
         <input type="date" id="sehingga" min="2027-01-01" max="2027-12-31" />
         <input type="text" id="catatan" placeholder="Catatan" />
-        <button type="submit" id="submitBtn">Simpan Rekod</button>
+        <button type="submit" id="submitBtn">Simpan / Kemaskini</button>
       </form>
     </div>
 
@@ -50,7 +49,7 @@
       <input type="text" id="searchInput" placeholder="Cari nama atau catatan..." style="min-width: 240px;" />
       <div class="toolbar-right">
         <button type="button" class="btn-secondary" id="exportBtn">Eksport CSV</button>
-        <button type="button" class="btn-secondary" id="resetBtn">Set Semula Senarai 36 Nama</button>
+        <button type="button" class="btn-secondary" id="resetBtn">Kosongkan Semua Cuti</button>
       </div>
     </div>
 
@@ -63,13 +62,13 @@
           <th style="width: 120px;">Tarikh Dari</th>
           <th style="width: 120px;">Tarikh Sehingga</th>
           <th>Catatan</th>
-          <th style="width: 190px;">Tindakan</th>
+          <th style="width: 145px;">Tindakan</th>
         </tr>
       </thead>
       <tbody id="leaveBody"></tbody>
     </table>
 
-    <p class="note">Rujukan pantauan PA / KPP Pengurusan (36 entri Seksyen Pengurusan). Data disimpan pada pelayar (browser) peranti; rujukan rasmi tetap pada HRMIS.</p>
+    <p class="note">Rujukan pantauan PA / KPP Pengurusan (36 nama Seksyen Pengurusan, 1 baris 1 pegawai). Data disimpan pada pelayar (browser) peranti; rujukan rasmi tetap pada HRMIS.</p>
   </div>
 
   <script>
@@ -112,7 +111,7 @@
       "MUHAMMAD RIDHUAN BIN JONIS"
     ];
 
-    const STORAGE_KEY = "rekod_cuti_seksyen_pengurusan_2027_v1";
+    const STORAGE_KEY = "rekod_cuti_seksyen_pengurusan_2027_v2";
     let editingIndex = null;
 
     function createDefaultRecords() {
@@ -125,11 +124,32 @@
       }));
     }
 
-    let records = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
-    if (!Array.isArray(records) || records.length === 0) {
-      records = createDefaultRecords();
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+    function normalizeToSingleRows(savedList) {
+      const map = new Map();
+      if (Array.isArray(savedList)) {
+        savedList.forEach(item => {
+          if (item && item.nama && !map.has(item.nama)) {
+            map.set(item.nama, {
+              nama: item.nama,
+              jumlah: item.jumlah || "",
+              dari: item.dari || "",
+              sehingga: item.sehingga || "",
+              catatan: item.catatan || ""
+            });
+          }
+        });
+      }
+      return STAFF_NAMES.map(nama => map.get(nama) || {
+        nama,
+        jumlah: "",
+        dari: "",
+        sehingga: "",
+        catatan: ""
+      });
     }
+
+    let records = normalizeToSingleRows(JSON.parse(localStorage.getItem(STORAGE_KEY) || "null"));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
 
     const namaSelect = document.getElementById("nama");
     const jumlahInput = document.getElementById("jumlah");
@@ -148,8 +168,8 @@
       editingIndex = null;
       form.reset();
       jumlahInput.value = "1";
-      formTitle.textContent = "Kemas Kini / Tambah Rekod Cuti";
-      submitBtn.textContent = "Simpan Rekod";
+      formTitle.textContent = "Kemas Kini Rekod Cuti Pegawai";
+      submitBtn.textContent = "Simpan / Kemaskini";
     }
 
     function populateDropdown() {
@@ -187,7 +207,6 @@
           <td>
             <div class="actions">
               <button type="button" class="btn-edit" onclick="editRecord(${idx})">Isi / Edit</button>
-              <button type="button" class="btn-add" onclick="addExtraRow(${idx})">+ Cuti</button>
               <button type="button" class="btn-danger" onclick="clearRecord(${idx})">Kosong</button>
             </div>
           </td>
@@ -213,20 +232,6 @@
       namaSelect.scrollIntoView({ behavior: "smooth", block: "center" });
     };
 
-    window.addExtraRow = function(idx) {
-      const staffName = records[idx].nama;
-      records.splice(idx + 1, 0, {
-        nama: staffName,
-        jumlah: "",
-        dari: "",
-        sehingga: "",
-        catatan: ""
-      });
-      saveData();
-      renderTable();
-      editRecord(idx + 1);
-    };
-
     window.clearRecord = function(idx) {
       records[idx] = {
         ...records[idx],
@@ -242,6 +247,20 @@
       renderTable();
     };
 
+    namaSelect.addEventListener("change", function() {
+      const foundIdx = records.findIndex(r => r.nama === namaSelect.value);
+      if (foundIdx !== -1) {
+        const r = records[foundIdx];
+        editingIndex = foundIdx;
+        jumlahInput.value = r.jumlah !== "" ? String(Math.max(1, parseInt(r.jumlah, 10))) : "1";
+        dariInput.value = r.dari;
+        sehinggaInput.value = r.sehingga;
+        catatanInput.value = r.catatan;
+        formTitle.textContent = "Mengemas Kini Rekod: " + r.nama;
+        submitBtn.textContent = "Kemaskini";
+      }
+    });
+
     form.addEventListener("submit", function(e) {
       e.preventDefault();
       const nama = namaSelect.value;
@@ -256,12 +275,9 @@
         return;
       }
 
-      const entry = { nama, jumlah, dari, sehingga, catatan };
-
-      if (editingIndex !== null) {
-        records[editingIndex] = entry;
-      } else {
-        records.push(entry);
+      const targetIdx = editingIndex !== null ? editingIndex : records.findIndex(r => r.nama === nama);
+      if (targetIdx !== -1) {
+        records[targetIdx] = { nama, jumlah, dari, sehingga, catatan };
       }
 
       saveData();
@@ -288,7 +304,7 @@
     });
 
     resetBtn.addEventListener("click", function() {
-      if (confirm("Set semula semua baris kepada senarai asal 36 nama Seksyen Pengurusan? Rekod cuti yang telah diisi akan dikosongkan.")) {
+      if (confirm("Kosongkan semua data cuti pada 36 nama Seksyen Pengurusan?")) {
         records = createDefaultRecords();
         saveData();
         renderTable();
