@@ -6,11 +6,11 @@
   <title>Rekod Cuti Seksyen Pengurusan 2027</title>
   <style>
     body { font-family: Arial, sans-serif; margin: 20px; background: #f5f7fa; color: #1f2937; }
-    .container { max-width: 1120px; margin: auto; background: #fff; padding: 20px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+    .container { max-width: 1140px; margin: auto; background: #fff; padding: 20px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
     h1 { margin-top: 0; font-size: 1.4rem; }
     .panel { background: #eff6ff; padding: 14px; border-radius: 8px; margin-bottom: 16px; border: 1px solid #bfdbfe; }
     .panel-title { font-weight: 700; margin-bottom: 10px; font-size: 0.95rem; color: #1e3a8a; }
-    form { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 10px; }
+    form { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
     input, select, button { padding: 9px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.92rem; background: #fff; }
     button { background: #1d4ed8; color: #fff; border: none; cursor: pointer; font-weight: 600; }
     button:hover { background: #1e40af; }
@@ -20,11 +20,14 @@
     .btn-edit:hover { background: #115e59; }
     .btn-danger { background: #dc2626; padding: 5px 10px; font-size: 0.84rem; }
     .btn-danger:hover { background: #b91c1c; }
+    .mode-row { margin-top: 10px; display: flex; flex-wrap: wrap; align-items: center; gap: 14px; font-size: 0.88rem; color: #1e3a8a; }
+    .mode-row label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font-weight: 600; }
     .toolbar { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; margin-bottom: 12px; }
     .toolbar-right { display: flex; flex-wrap: wrap; gap: 8px; }
     table { width: 100%; border-collapse: collapse; margin-top: 6px; }
     th, td { border: 1px solid #e2e8f0; padding: 8px 10px; text-align: left; font-size: 0.9rem; vertical-align: middle; }
     th { background: #f1f5f9; }
+    .catatan-cell { white-space: pre-line; line-height: 1.45; }
     .actions { display: flex; gap: 6px; flex-wrap: wrap; }
     .note { font-size: 0.82rem; color: #64748b; margin-top: 12px; }
   </style>
@@ -40,9 +43,19 @@
         <input type="number" id="jumlah" value="1" min="1" step="1" placeholder="Jumlah Cuti (hari)" oninput="this.value = this.value.replace(/[^0-9]/g, '')" />
         <input type="date" id="dari" min="2027-01-01" max="2027-12-31" />
         <input type="date" id="sehingga" min="2027-01-01" max="2027-12-31" />
-        <input type="text" id="catatan" placeholder="Catatan" />
+        <input type="text" id="catatan" placeholder="Catatan tambahan (pilihan)" />
         <button type="submit" id="submitBtn">Simpan / Kemaskini</button>
       </form>
+      <div class="mode-row">
+        <label>
+          <input type="radio" name="saveMode" id="modeReplace" value="replace" checked />
+          Ganti / Tetapkan Rekod
+        </label>
+        <label>
+          <input type="radio" name="saveMode" id="modeAppend" value="append" />
+          Tambah Cuti Seterusnya (Asingkan Baris Catatan)
+        </label>
+      </div>
     </div>
 
     <div class="toolbar">
@@ -111,7 +124,7 @@
       "MUHAMMAD RIDHUAN BIN JONIS"
     ];
 
-    const STORAGE_KEY = "rekod_cuti_seksyen_pengurusan_2027_v2";
+    const STORAGE_KEY = "rekod_cuti_seksyen_pengurusan_2027_v4";
     let editingIndex = null;
 
     function createDefaultRecords() {
@@ -156,6 +169,8 @@
     const dariInput = document.getElementById("dari");
     const sehinggaInput = document.getElementById("sehingga");
     const catatanInput = document.getElementById("catatan");
+    const modeReplace = document.getElementById("modeReplace");
+    const modeAppend = document.getElementById("modeAppend");
     const form = document.getElementById("leaveForm");
     const formTitle = document.getElementById("formTitle");
     const submitBtn = document.getElementById("submitBtn");
@@ -164,10 +179,39 @@
     const exportBtn = document.getElementById("exportBtn");
     const resetBtn = document.getElementById("resetBtn");
 
+    function formatShortDate(isoDate) {
+      if (!isoDate) return "";
+      const parts = isoDate.split("-");
+      if (parts.length !== 3) return isoDate;
+      const day = String(parseInt(parts[2], 10));
+      const month = String(parseInt(parts[1], 10));
+      const yearShort = parts[0].slice(-2);
+      return `${day}/${month}/${yearShort}`;
+    }
+
+    function buildLeaveLine(days, dari, sehingga, extraNote) {
+      const datePart = dari && sehingga
+        ? `tarikh ${formatShortDate(dari)} hingga ${formatShortDate(sehingga)}`
+        : dari
+        ? `tarikh ${formatShortDate(dari)}`
+        : "";
+      const base = `cuti ${days}${datePart ? " " + datePart : ""}`;
+      return extraNote ? `${base} (${extraNote})` : base;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
     function resetFormState() {
       editingIndex = null;
       form.reset();
       jumlahInput.value = "1";
+      modeReplace.checked = true;
       formTitle.textContent = "Kemas Kini Rekod Cuti Pegawai";
       submitBtn.textContent = "Simpan / Kemaskini";
     }
@@ -199,11 +243,11 @@
         const tr = document.createElement("tr");
         tr.innerHTML = `
           <td>${shown}</td>
-          <td>${r.nama}</td>
+          <td>${escapeHtml(r.nama)}</td>
           <td>${r.jumlah !== "" ? parseInt(r.jumlah, 10) : ""}</td>
-          <td>${r.dari || ""}</td>
-          <td>${r.sehingga || ""}</td>
-          <td>${r.catatan || ""}</td>
+          <td>${escapeHtml(r.dari || "")}</td>
+          <td>${escapeHtml(r.sehingga || "")}</td>
+          <td class="catatan-cell">${escapeHtml(r.catatan || "")}</td>
           <td>
             <div class="actions">
               <button type="button" class="btn-edit" onclick="editRecord(${idx})">Isi / Edit</button>
@@ -227,6 +271,7 @@
       dariInput.value = r.dari;
       sehinggaInput.value = r.sehingga;
       catatanInput.value = r.catatan;
+      modeReplace.checked = true;
       formTitle.textContent = "Mengemas Kini Rekod: " + r.nama;
       submitBtn.textContent = "Kemaskini";
       namaSelect.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -247,28 +292,14 @@
       renderTable();
     };
 
-    namaSelect.addEventListener("change", function() {
-      const foundIdx = records.findIndex(r => r.nama === namaSelect.value);
-      if (foundIdx !== -1) {
-        const r = records[foundIdx];
-        editingIndex = foundIdx;
-        jumlahInput.value = r.jumlah !== "" ? String(Math.max(1, parseInt(r.jumlah, 10))) : "1";
-        dariInput.value = r.dari;
-        sehinggaInput.value = r.sehingga;
-        catatanInput.value = r.catatan;
-        formTitle.textContent = "Mengemas Kini Rekod: " + r.nama;
-        submitBtn.textContent = "Kemaskini";
-      }
-    });
-
     form.addEventListener("submit", function(e) {
       e.preventDefault();
       const nama = namaSelect.value;
       const rawJumlah = jumlahInput.value.trim();
-      const jumlah = rawJumlah !== "" ? String(Math.max(1, parseInt(rawJumlah, 10))) : "1";
+      const newDays = rawJumlah !== "" ? Math.max(1, parseInt(rawJumlah, 10)) : 1;
       const dari = dariInput.value;
       const sehingga = sehinggaInput.value;
-      const catatan = catatanInput.value.trim();
+      const catatanBaru = catatanInput.value.trim();
 
       if (dari && sehingga && sehingga < dari) {
         alert("Tarikh Sehingga tidak boleh lebih awal daripada Tarikh Dari.");
@@ -276,8 +307,35 @@
       }
 
       const targetIdx = editingIndex !== null ? editingIndex : records.findIndex(r => r.nama === nama);
-      if (targetIdx !== -1) {
-        records[targetIdx] = { nama, jumlah, dari, sehingga, catatan };
+      if (targetIdx === -1) return;
+
+      const existing = records[targetIdx];
+
+      if (modeAppend.checked) {
+        const oldDays = existing.jumlah !== "" ? parseInt(existing.jumlah, 10) : 0;
+        const totalDays = oldDays + newDays;
+
+        const minDari = !existing.dari ? dari : (!dari ? existing.dari : (dari < existing.dari ? dari : existing.dari));
+        const maxSehingga = !existing.sehingga ? sehingga : (!sehingga ? existing.sehingga : (sehingga > existing.sehingga ? sehingga : existing.sehingga));
+
+        const newLine = buildLeaveLine(newDays, dari, sehingga, catatanBaru);
+        const combinedCatatan = existing.catatan ? `${existing.catatan}\n${newLine}` : newLine;
+
+        records[targetIdx] = {
+          nama,
+          jumlah: String(totalDays),
+          dari: minDari,
+          sehingga: maxSehingga,
+          catatan: combinedCatatan
+        };
+      } else {
+        records[targetIdx] = {
+          nama,
+          jumlah: String(newDays),
+          dari,
+          sehingga,
+          catatan: catatanBaru
+        };
       }
 
       saveData();
