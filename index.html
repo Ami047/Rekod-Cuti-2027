@@ -10,10 +10,12 @@
     h1 { margin-top: 0; font-size: 1.4rem; }
     .panel { background: #eff6ff; padding: 14px; border-radius: 8px; margin-bottom: 16px; border: 1px solid #bfdbfe; }
     .panel-title { font-weight: 700; margin-bottom: 10px; font-size: 0.95rem; color: #1e3a8a; }
-    form { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
-    input, select, button { padding: 9px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.9rem; background: #fff; }
+    form { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; align-items: start; }
+    input, select, textarea, button { padding: 9px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.9rem; background: #fff; font-family: Arial, sans-serif; }
+    textarea { min-height: 40px; resize: vertical; }
     button { background: #1d4ed8; color: #fff; border: none; cursor: pointer; font-weight: 600; }
     button:hover { background: #1e40af; }
+    .btn-group-submit { display: flex; gap: 6px; flex-wrap: wrap; }
     .btn-secondary { background: #475569; }
     .btn-secondary:hover { background: #334155; }
     .btn-edit { background: #0f766e; padding: 5px 9px; font-size: 0.82rem; }
@@ -49,8 +51,11 @@
         <input type="number" id="jumlah" value="1" min="1" step="1" placeholder="Jumlah Cuti" oninput="this.value = this.value.replace(/[^0-9]/g, '')" />
         <input type="date" id="dari" min="2027-01-01" max="2027-12-31" />
         <input type="date" id="sehingga" min="2027-01-01" max="2027-12-31" />
-        <input type="text" id="catatan" placeholder="Catatan tambahan (pilihan)" />
-        <button type="submit" id="submitBtn">Simpan / Kemaskini</button>
+        <textarea id="catatan" rows="2" placeholder="Catatan tambahan (pilihan)"></textarea>
+        <div class="btn-group-submit">
+          <button type="submit" id="submitBtn">Simpan / Kemaskini</button>
+          <button type="button" class="btn-secondary" id="cancelBtn" style="display:none;">Batal</button>
+        </div>
       </form>
       <div class="mode-row">
         <label>
@@ -130,7 +135,7 @@
       "MUHAMMAD RIDHUAN BIN JONIS"
     ];
 
-    const STORAGE_KEY = "rekod_cuti_seksyen_pengurusan_2027_v6";
+    const STORAGE_KEY = "rekod_cuti_seksyen_pengurusan_2027_v7";
     let editingIndex = null;
 
     function createDefaultRecords() {
@@ -180,6 +185,7 @@
     const form = document.getElementById("leaveForm");
     const formTitle = document.getElementById("formTitle");
     const submitBtn = document.getElementById("submitBtn");
+    const cancelBtn = document.getElementById("cancelBtn");
     const tbody = document.getElementById("leaveBody");
     const searchInput = document.getElementById("searchInput");
     const exportBtn = document.getElementById("exportBtn");
@@ -217,9 +223,11 @@
       editingIndex = null;
       form.reset();
       jumlahInput.value = "1";
+      catatanInput.value = "";
       modeReplace.checked = true;
       formTitle.textContent = "Kemas Kini Rekod Cuti Pegawai";
       submitBtn.textContent = "Simpan / Kemaskini";
+      cancelBtn.style.display = "none";
     }
 
     function populateDropdown() {
@@ -280,6 +288,7 @@
       modeReplace.checked = true;
       formTitle.textContent = "Mengemas Kini Rekod: " + r.nama;
       submitBtn.textContent = "Kemaskini";
+      cancelBtn.style.display = "inline-block";
       namaSelect.scrollIntoView({ behavior: "smooth", block: "center" });
     };
 
@@ -298,6 +307,8 @@
       renderTable();
     };
 
+    cancelBtn.addEventListener("click", resetFormState);
+
     form.addEventListener("submit", function(e) {
       e.preventDefault();
       const nama = namaSelect.value;
@@ -305,7 +316,7 @@
       const newDays = rawJumlah !== "" ? Math.max(1, parseInt(rawJumlah, 10)) : 1;
       const dari = dariInput.value;
       const sehingga = sehinggaInput.value;
-      const catatanBaru = catatanInput.value.trim();
+      const catatanText = catatanInput.value.replace(/\r\n/g, "\n").trim();
 
       if (dari && sehingga && sehingga < dari) {
         alert("Tarikh Sehingga tidak boleh lebih awal daripada Tarikh Dari.");
@@ -324,7 +335,7 @@
         const minDari = !existing.dari ? dari : (!dari ? existing.dari : (dari < existing.dari ? dari : existing.dari));
         const maxSehingga = !existing.sehingga ? sehingga : (!sehingga ? existing.sehingga : (sehingga > existing.sehingga ? sehingga : existing.sehingga));
 
-        const newLine = buildLeaveLine(newDays, dari, sehingga, catatanBaru);
+        const newLine = buildLeaveLine(newDays, dari, sehingga, catatanText);
         const combinedCatatan = existing.catatan ? `${existing.catatan}\n${newLine}` : newLine;
 
         records[targetIdx] = {
@@ -340,7 +351,7 @@
           jumlah: String(newDays),
           dari,
           sehingga,
-          catatan: catatanBaru
+          catatan: catatanText
         };
       }
 
